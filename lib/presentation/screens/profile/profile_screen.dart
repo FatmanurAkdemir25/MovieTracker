@@ -7,19 +7,9 @@ import 'package:movie_tracker/logic/auth/auth_cubit.dart';
 import 'package:movie_tracker/logic/auth/auth_state.dart';
 import 'package:movie_tracker/logic/social/watchlist_cubit.dart';
 import 'package:movie_tracker/logic/movies/movie_cubit.dart';
-import 'package:movie_tracker/presentation/widgets/movie_card.dart';
 
-enum ProfileListTab { watched, watchlist }
-
-class ProfileScreen extends StatefulWidget {
+class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
-
-  @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
-}
-
-class _ProfileScreenState extends State<ProfileScreen> {
-  ProfileListTab _selectedTab = ProfileListTab.watched;
 
   @override
   Widget build(BuildContext context) {
@@ -31,17 +21,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profilim', style: TextStyle(fontWeight: FontWeight.bold)),
-        actions: [
-          IconButton(
-            icon: Icon(
-              isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-            ),
-            tooltip: 'Tema Değiştir',
-            onPressed: () {
-              context.read<ThemeCubit>().toggleTheme();
-            },
-          ),
-        ],
       ),
       body: BlocBuilder<AuthCubit, AuthState>(
         builder: (context, authState) {
@@ -50,13 +29,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           final userEmail = isAuth ? authState.email : 'Giriş yapılmadı';
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Kullanıcı Bilgisi Kartı
+                // 1. Kullanıcı Bilgisi Kartı
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: surfaceColor,
                     borderRadius: BorderRadius.circular(16),
@@ -65,11 +44,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Row(
                     children: [
                       CircleAvatar(
-                        radius: 32,
+                        radius: 36,
                         backgroundColor: AppColors.primary,
                         child: Text(
                           userName.isNotEmpty ? userName[0].toUpperCase() : 'M',
-                          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black),
+                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.black),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -79,7 +58,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           children: [
                             Text(
                               userName,
-                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 4),
                             Text(
@@ -89,29 +68,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ],
                         ),
                       ),
-                      if (!isAuth)
-                        ElevatedButton(
-                          onPressed: () => context.push('/login'),
-                          style: ElevatedButton.styleFrom(
-                            minimumSize: const Size(80, 36),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                          ),
-                          child: const Text('Giriş Yap', style: TextStyle(fontSize: 12)),
-                        )
-                      else
-                        IconButton(
-                          icon: const Icon(Icons.logout_rounded, color: AppColors.error),
-                          tooltip: 'Çıkış Yap',
-                          onPressed: () {
-                            context.read<AuthCubit>().signOut();
-                          },
-                        ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
-                // Tıklanabilir İki Buton (İzlenenler & İzleme Listesi)
+                // 2. Kütüphanem & Listelerim Bölümü
+                const Text(
+                  'Kütüphanem',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: -0.3),
+                ),
+                const SizedBox(height: 12),
+
                 BlocBuilder<WatchlistCubit, WatchlistState>(
                   builder: (context, watchState) {
                     final allMovies = context.read<MovieCubit>().state.trendingMovies;
@@ -122,104 +90,141 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         .where((m) => watchState.watchlistIds.contains(m.id))
                         .toList();
 
-                    final isWatchedSelected = _selectedTab == ProfileListTab.watched;
-                    final currentMovies = isWatchedSelected ? watchedMovies : watchlistMovies;
-                    final currentTitle = isWatchedSelected ? 'İzlenen Filmler' : 'İzleme Listesi';
-
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // İki Buton Yan Yana
-                        Row(
-                          children: [
-                            // İzlenenler Butonu
-                            Expanded(
-                              child: _buildTabButton(
-                                context,
-                                title: 'İzlenenler',
-                                count: watchState.watchedIds.length,
-                                icon: Icons.check_circle_rounded,
-                                activeColor: AppColors.primary,
-                                isSelected: isWatchedSelected,
-                                onTap: () {
-                                  setState(() {
-                                    _selectedTab = ProfileListTab.watched;
-                                  });
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            // İzleme Listesi Butonu
-                            Expanded(
-                              child: _buildTabButton(
-                                context,
-                                title: 'İzleme Listesi',
-                                count: watchState.watchlistIds.length,
-                                icon: Icons.bookmark_rounded,
-                                activeColor: AppColors.secondary,
-                                isSelected: !isWatchedSelected,
-                                onTap: () {
-                                  setState(() {
-                                    _selectedTab = ProfileListTab.watchlist;
-                                  });
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 24),
-
-                        // Seçili Listenin Başlığı
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              currentTitle,
-                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                            ),
-                            Text(
-                              '${currentMovies.length} film',
-                              style: TextStyle(fontSize: 13, color: mutedTextColor),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-
-                        // Seçilen Listenin Filmleri (3 Sütunlu Grid Görünümü)
-                        if (currentMovies.isEmpty)
-                          _buildEmptyNotice(
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: surfaceColor,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: borderColor),
+                      ),
+                      child: Column(
+                        children: [
+                          // İzlenen Filmler Satırı
+                          _buildNavigationTile(
                             context,
-                            isWatchedSelected
-                                ? 'Henüz izlediğiniz bir filmi işaretlemediniz.\nFilmleri keşfedip "İzledim" butonuna basarak buraya ekleyebilirsiniz.'
-                                : 'İzleme listeniz henüz boş.\nİlgilendiğiniz filmleri "İzleme Listesi" butonuna basarak buraya kaydedebilirsiniz.',
-                          )
-                        else
-                          GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 3,
-                              childAspectRatio: 0.55,
-                              crossAxisSpacing: 10,
-                              mainAxisSpacing: 16,
-                            ),
-                            itemCount: currentMovies.length,
-                            itemBuilder: (context, index) {
-                              final movie = currentMovies[index];
-                              return MovieCard(
-                                movie: movie,
-                                width: double.infinity,
-                                height: 150,
+                            icon: Icons.check_circle_rounded,
+                            iconColor: AppColors.primary,
+                            title: 'İzlenen Filmler',
+                            subtitle: '${watchedMovies.length} film kaydettiniz',
+                            badgeCount: watchedMovies.length,
+                            onTap: () {
+                              context.push(
+                                '/profile/movies',
+                                extra: {
+                                  'title': 'İzlenen Filmler',
+                                  'movies': watchedMovies,
+                                  'emptyMessage': 'Henüz izlediğiniz bir filmi işaretlemediniz.\nDetay sayfasındaki "İzledim" butonuna basarak ekleyebilirsiniz.',
+                                },
                               );
                             },
                           ),
-                      ],
+                          Divider(height: 1, color: borderColor, indent: 56),
+
+                          // İzleme Listesi Satırı
+                          _buildNavigationTile(
+                            context,
+                            icon: Icons.bookmark_rounded,
+                            iconColor: AppColors.secondary,
+                            title: 'İzleme Listem',
+                            subtitle: '${watchlistMovies.length} film izlenmeyi bekliyor',
+                            badgeCount: watchlistMovies.length,
+                            onTap: () {
+                              context.push(
+                                '/profile/movies',
+                                extra: {
+                                  'title': 'İzleme Listem',
+                                  'movies': watchlistMovies,
+                                  'emptyMessage': 'İzleme listeniz henüz boş.\nİlgilendiğiniz filmleri "İzleme Listesi" butonuna basarak kaydedebilirsiniz.',
+                                },
+                              );
+                            },
+                          ),
+                        ],
+                      ),
                     );
                   },
                 ),
+                const SizedBox(height: 24),
+
+                // 3. Ayarlar & Tercihler Bölümü
+                const Text(
+                  'Tercihler',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: -0.3),
+                ),
+                const SizedBox(height: 12),
+
+                Container(
+                  decoration: BoxDecoration(
+                    color: surfaceColor,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: borderColor),
+                  ),
+                  child: Column(
+                    children: [
+                      // Koyu Tema Switch
+                      ListTile(
+                        leading: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: (isDark ? AppColors.primary : Colors.amber).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                            color: isDark ? AppColors.primary : Colors.amber[800],
+                            size: 22,
+                          ),
+                        ),
+                        title: const Text('Karanlık Mod', style: TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: Text(
+                          isDark ? 'Koyu sinema teması açık' : 'Aydınlık tema açık',
+                          style: TextStyle(fontSize: 12, color: mutedTextColor),
+                        ),
+                        trailing: Switch(
+                          value: isDark,
+                          activeThumbColor: AppColors.primary,
+                          onChanged: (_) {
+                            context.read<ThemeCubit>().toggleTheme();
+                          },
+                        ),
+                      ),
+                      Divider(height: 1, color: borderColor, indent: 56),
+
+                      // Giriş / Çıkış Satırı
+                      if (!isAuth)
+                        ListTile(
+                          onTap: () => context.push('/login'),
+                          leading: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(Icons.login_rounded, color: AppColors.primary, size: 22),
+                          ),
+                          title: const Text('Giriş Yap / Kayıt Ol', style: TextStyle(fontWeight: FontWeight.w600)),
+                          subtitle: Text('Hesabınıza giriş yapın', style: TextStyle(fontSize: 12, color: mutedTextColor)),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                        )
+                      else
+                        ListTile(
+                          onTap: () => context.read<AuthCubit>().signOut(),
+                          leading: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.error.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(Icons.logout_rounded, color: AppColors.error, size: 22),
+                          ),
+                          title: const Text('Oturumu Kapat', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.error)),
+                          subtitle: Text('Çıkış yapmak için dokunun', style: TextStyle(fontSize: 12, color: mutedTextColor)),
+                        ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 32),
 
-                // TMDB Atıf & Yasal Bildirim
+                // 4. TMDB Atıf & Yasal Bildirim
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -251,98 +256,51 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildTabButton(
+  Widget _buildNavigationTile(
     BuildContext context, {
-    required String title,
-    required int count,
     required IconData icon,
-    required Color activeColor,
-    required bool isSelected,
+    required Color iconColor,
+    required String title,
+    required String subtitle,
+    required int badgeCount,
     required VoidCallback onTap,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final mutedTextColor = isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary;
 
-    return InkWell(
+    return ListTile(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      leading: Container(
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: isSelected
-              ? activeColor.withValues(alpha: isDark ? 0.15 : 0.1)
-              : surfaceColor,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected ? activeColor : borderColor,
-            width: isSelected ? 2 : 1,
-          ),
+          color: iconColor.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? activeColor : mutedTextColor,
-              size: 26,
+        child: Icon(icon, color: iconColor, size: 24),
+      ),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+      subtitle: Text(subtitle, style: TextStyle(fontSize: 12, color: mutedTextColor)),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(12),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    count.toString(),
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: isSelected ? activeColor : null,
-                    ),
-                  ),
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                      color: isSelected ? activeColor : mutedTextColor,
-                    ),
-                  ),
-                ],
+            child: Text(
+              badgeCount.toString(),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+                color: iconColor,
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyNotice(BuildContext context, String text) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final mutedTextColor = isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor),
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.movie_filter_outlined, size: 40, color: mutedTextColor.withValues(alpha: 0.5)),
-          const SizedBox(height: 12),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: mutedTextColor, fontSize: 13, height: 1.5),
           ),
+          const SizedBox(width: 6),
+          Icon(Icons.chevron_right_rounded, color: mutedTextColor),
         ],
       ),
     );
