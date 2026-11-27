@@ -34,6 +34,7 @@ class MovieCard extends StatelessWidget {
         width: width,
         margin: const EdgeInsets.only(right: 12),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Poster Görseli

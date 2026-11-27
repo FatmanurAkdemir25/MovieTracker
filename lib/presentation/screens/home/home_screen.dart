@@ -13,6 +13,9 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = isDark ? AppColors.primary : AppColors.primaryDark;
+
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -20,10 +23,10 @@ class HomeScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: AppColors.primary,
+                color: primaryColor,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.movie_filter_rounded, color: Colors.black, size: 20),
+              child: const Icon(Icons.movie_filter_rounded, color: Colors.white, size: 20),
             ),
             const SizedBox(width: 10),
             const Text(
@@ -41,11 +44,11 @@ class HomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildSectionHeader('Günün Trendleri'),
+                  _buildSectionHeader(context, 'Günün Trendleri'),
                   const SizedBox(height: 12),
                   ShimmerLoading.movieRowPlaceholder(),
                   const SizedBox(height: 24),
-                  _buildSectionHeader('Vizyondakiler'),
+                  _buildSectionHeader(context, 'Vizyondakiler'),
                   const SizedBox(height: 12),
                   ShimmerLoading.movieRowPlaceholder(),
                 ],
@@ -67,7 +70,7 @@ class HomeScreen extends StatelessWidget {
                   .toList();
 
           return RefreshIndicator(
-            color: AppColors.primary,
+            color: primaryColor,
             onRefresh: () => context.read<MovieCubit>().loadInitialMovies(),
             child: NotificationListener<ScrollNotification>(
               onNotification: (ScrollNotification scrollInfo) {
@@ -101,12 +104,12 @@ class HomeScreen extends StatelessWidget {
                                 onSelected: (_) {
                                   context.read<MovieCubit>().filterByGenre(genre.id);
                                 },
-                                selectedColor: AppColors.primary.withValues(alpha: 0.2),
-                                checkmarkColor: AppColors.primary,
+                                selectedColor: primaryColor.withValues(alpha: 0.2),
+                                checkmarkColor: primaryColor,
                                 labelStyle: TextStyle(
                                   fontSize: 12,
                                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                  color: isSelected ? AppColors.primary : null,
+                                  color: isSelected ? primaryColor : null,
                                 ),
                               ),
                             );
@@ -116,23 +119,24 @@ class HomeScreen extends StatelessWidget {
                     ],
                     const SizedBox(height: 16),
                     _buildSectionHeader(
+                      context,
                       state.selectedGenreId == null ? 'Günün Trendleri' : 'Filtrelenen Trendler',
                       count: filteredTrending.length,
                     ),
                     const SizedBox(height: 12),
-                    _buildMovieHorizontalList(filteredTrending),
+                    _buildMovieHorizontalList(context, filteredTrending),
                     const SizedBox(height: 24),
-                    _buildSectionHeader('Vizyondaki Filmler'),
+                    _buildSectionHeader(context, 'Vizyondaki Filmler'),
                     const SizedBox(height: 12),
-                    _buildMovieHorizontalList(state.nowPlayingMovies),
+                    _buildMovieHorizontalList(context, state.nowPlayingMovies),
                     const SizedBox(height: 24),
-                    _buildSectionHeader('En Çok Beğenilenler'),
+                    _buildSectionHeader(context, 'En Çok Beğenilenler'),
                     const SizedBox(height: 12),
-                    _buildMovieHorizontalList(state.topRatedMovies),
+                    _buildMovieHorizontalList(context, state.topRatedMovies),
                     const SizedBox(height: 24),
-                    _buildSectionHeader('Popüler Filmler'),
+                    _buildSectionHeader(context, 'Popüler Filmler'),
                     const SizedBox(height: 12),
-                    _buildMovieHorizontalList(state.popularMovies),
+                    _buildMovieHorizontalList(context, state.popularMovies),
                   ],
                 ),
               ),
@@ -143,7 +147,10 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionHeader(String title, {int? count}) {
+  Widget _buildSectionHeader(BuildContext context, String title, {int? count}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mutedTextColor = isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
@@ -160,9 +167,9 @@ class HomeScreen extends StatelessWidget {
           if (count != null)
             Text(
               '$count film',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: AppColors.darkTextMuted,
+                color: mutedTextColor,
               ),
             ),
         ],
@@ -170,19 +177,22 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMovieHorizontalList(List<Movie> movies) {
+  Widget _buildMovieHorizontalList(BuildContext context, List<Movie> movies) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mutedTextColor = isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary;
+
     if (movies.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         child: Text(
           'Bu kategoride film bulunamadı.',
-          style: TextStyle(color: AppColors.darkTextMuted),
+          style: TextStyle(color: mutedTextColor),
         ),
       );
     }
 
     return SizedBox(
-      height: 230,
+      height: 235,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),

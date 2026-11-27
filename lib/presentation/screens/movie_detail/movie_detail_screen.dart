@@ -46,6 +46,12 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final surfaceLightColor = isDark ? AppColors.darkSurfaceLight : AppColors.lightSurfaceLight;
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final mutedTextColor = isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary;
+
     return Scaffold(
       body: BlocBuilder<MovieDetailCubit, MovieDetailState>(
         builder: (context, state) {
@@ -85,7 +91,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
               SliverAppBar(
                 expandedHeight: 260,
                 pinned: true,
-                backgroundColor: AppColors.darkBackground,
+                backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                 flexibleSpace: FlexibleSpaceBar(
                   background: Stack(
                     fit: StackFit.expand,
@@ -94,10 +100,10 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                         CachedNetworkImage(
                           imageUrl: backdropUrl,
                           fit: BoxFit.cover,
-                          errorWidget: (context, url, error) => Container(color: AppColors.darkSurface),
+                          errorWidget: (context, url, error) => Container(color: surfaceColor),
                         )
                       else
-                        Container(color: AppColors.darkSurface),
+                        Container(color: surfaceColor),
                       Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -105,8 +111,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                             end: Alignment.bottomCenter,
                             colors: [
                               Colors.transparent,
-                              Colors.black.withValues(alpha: 0.5),
-                              AppColors.darkBackground,
+                              Colors.black.withValues(alpha: 0.4),
+                              Theme.of(context).scaffoldBackgroundColor,
                             ],
                             stops: const [0.3, 0.7, 1.0],
                           ),
@@ -151,10 +157,10 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                                   const SizedBox(height: 4),
                                   Text(
                                     '"${detail.tagline}"',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontStyle: FontStyle.italic,
                                       fontSize: 12,
-                                      color: AppColors.primary,
+                                      color: isDark ? AppColors.primary : AppColors.primaryDark,
                                     ),
                                   ),
                                 ],
@@ -168,18 +174,18 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                                     ),
                                     const SizedBox(width: 12),
-                                    const Icon(Icons.access_time_rounded, size: 16, color: AppColors.darkTextMuted),
+                                    Icon(Icons.access_time_rounded, size: 16, color: mutedTextColor),
                                     const SizedBox(width: 4),
                                     Text(
                                       AppFormatters.formatRuntime(detail?.runtime),
-                                      style: const TextStyle(fontSize: 12, color: AppColors.darkTextMuted),
+                                      style: TextStyle(fontSize: 12, color: mutedTextColor),
                                     ),
                                   ],
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
                                   AppFormatters.formatDate(detail?.releaseDate),
-                                  style: const TextStyle(fontSize: 12, color: AppColors.darkTextMuted),
+                                  style: TextStyle(fontSize: 12, color: mutedTextColor),
                                 ),
                               ],
                             ),
@@ -215,7 +221,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                                   label: Text(inWatchlist ? 'Listemde' : 'İzleme Listesi'),
                                   style: OutlinedButton.styleFrom(
                                     side: BorderSide(
-                                      color: inWatchlist ? AppColors.primary : AppColors.darkBorder,
+                                      color: inWatchlist ? AppColors.primary : borderColor,
                                     ),
                                   ),
                                 ),
@@ -236,12 +242,12 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                                   },
                                   icon: Icon(
                                     isWatched ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded,
-                                    color: isWatched ? Colors.black : Colors.white,
+                                    color: isWatched ? Colors.black : (isDark ? Colors.white : Colors.black87),
                                   ),
                                   label: Text(isWatched ? 'İzlendi' : 'İzledim'),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: isWatched ? AppColors.primary : AppColors.darkSurfaceLight,
-                                    foregroundColor: isWatched ? Colors.black : Colors.white,
+                                    backgroundColor: isWatched ? AppColors.primary : surfaceLightColor,
+                                    foregroundColor: isWatched ? Colors.black : (isDark ? Colors.white : Colors.black87),
                                   ),
                                 ),
                               ),
@@ -259,8 +265,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                             icon: const Icon(Icons.play_circle_fill_rounded, color: Colors.red),
                             label: const Text('Fragmanı YouTube\'da İzle'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.darkSurfaceLight,
-                              foregroundColor: Colors.white,
+                              backgroundColor: surfaceLightColor,
+                              foregroundColor: isDark ? Colors.white : Colors.black87,
                             ),
                           ),
                         ),
@@ -290,7 +296,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                           children: detail.genres
                               .map((g) => Chip(
                                     label: Text(g.name),
-                                    backgroundColor: AppColors.darkSurfaceLight,
+                                    backgroundColor: surfaceLightColor,
+                                    side: BorderSide(color: borderColor),
                                   ))
                               .toList(),
                         ),
@@ -321,7 +328,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                                   children: [
                                     CircleAvatar(
                                       radius: 30,
-                                      backgroundColor: AppColors.darkSurfaceLight,
+                                      backgroundColor: surfaceLightColor,
                                       backgroundImage: photoUrl != null
                                           ? CachedNetworkImageProvider(photoUrl)
                                           : null,
@@ -343,7 +350,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         textAlign: TextAlign.center,
-                                        style: const TextStyle(fontSize: 10, color: AppColors.darkTextMuted),
+                                        style: TextStyle(fontSize: 10, color: mutedTextColor),
                                       ),
                                   ],
                                 ),
@@ -380,8 +387,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                                 },
                               );
                             },
-                            icon: const Icon(Icons.rate_review_rounded, size: 16, color: AppColors.primary),
-                            label: const Text('İnceleme Yaz', style: TextStyle(color: AppColors.primary)),
+                            icon: Icon(Icons.rate_review_rounded, size: 16, color: isDark ? AppColors.primary : AppColors.primaryDark),
+                            label: Text('İnceleme Yaz', style: TextStyle(color: isDark ? AppColors.primary : AppColors.primaryDark)),
                           ),
                         ],
                       ),
@@ -394,14 +401,14 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(20),
                               decoration: BoxDecoration(
-                                color: AppColors.darkSurface,
+                                color: surfaceColor,
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.darkBorder),
+                                border: Border.all(color: borderColor),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'Bu film için henüz bir inceleme yazılmamış. İlk incelemeyi siz yazın!',
                                 textAlign: TextAlign.center,
-                                style: TextStyle(color: AppColors.darkTextMuted, fontSize: 13),
+                                style: TextStyle(color: mutedTextColor, fontSize: 13),
                               ),
                             );
                           }
@@ -412,9 +419,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                                 margin: const EdgeInsets.only(bottom: 12),
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
-                                  color: AppColors.darkSurface,
+                                  color: surfaceColor,
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: AppColors.darkBorder),
+                                  border: Border.all(color: borderColor),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -446,7 +453,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                                     const SizedBox(height: 6),
                                     Text(
                                       AppFormatters.formatDate(rev.createdAt),
-                                      style: const TextStyle(fontSize: 10, color: AppColors.darkTextMuted),
+                                      style: TextStyle(fontSize: 10, color: mutedTextColor),
                                     ),
                                   ],
                                 ),

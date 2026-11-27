@@ -14,15 +14,18 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final mutedTextColor = isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profilim', style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
             icon: Icon(
-              Theme.of(context).brightness == Brightness.dark
-                  ? Icons.light_mode_rounded
-                  : Icons.dark_mode_rounded,
+              isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
             ),
             tooltip: 'Tema Değiştir',
             onPressed: () {
@@ -46,9 +49,9 @@ class ProfileScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).cardTheme.color,
+                    color: surfaceColor,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.darkBorder),
+                    border: Border.all(color: borderColor),
                   ),
                   child: Row(
                     children: [
@@ -72,7 +75,7 @@ class ProfileScreen extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               userEmail,
-                              style: const TextStyle(fontSize: 13, color: AppColors.darkTextMuted),
+                              style: TextStyle(fontSize: 13, color: mutedTextColor),
                             ),
                           ],
                         ),
@@ -118,6 +121,7 @@ class ProfileScreen extends StatelessWidget {
                           children: [
                             Expanded(
                               child: _buildStatCard(
+                                context,
                                 title: 'İzlenenler',
                                 count: watchState.watchedIds.length,
                                 icon: Icons.check_circle_rounded,
@@ -127,6 +131,7 @@ class ProfileScreen extends StatelessWidget {
                             const SizedBox(width: 12),
                             Expanded(
                               child: _buildStatCard(
+                                context,
                                 title: 'İzleme Listesi',
                                 count: watchState.watchlistIds.length,
                                 icon: Icons.bookmark_rounded,
@@ -144,10 +149,10 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         if (watchlistMovies.isEmpty)
-                          _buildEmptyNotice('Henüz izleme listenize film eklemediniz.')
+                          _buildEmptyNotice(context, 'Henüz izleme listenize film eklemediniz.')
                         else
                           SizedBox(
-                            height: 220,
+                            height: 235,
                             child: ListView.builder(
                               scrollDirection: Axis.horizontal,
                               itemCount: watchlistMovies.length,
@@ -164,10 +169,10 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         if (watchedMovies.isEmpty)
-                          _buildEmptyNotice('Henüz izlediğiniz bir filmi işaretlemediniz.')
+                          _buildEmptyNotice(context, 'Henüz izlediğiniz bir filmi işaretlemediniz.')
                         else
                           SizedBox(
-                            height: 220,
+                            height: 235,
                             child: ListView.builder(
                               scrollDirection: Axis.horizontal,
                               itemCount: watchedMovies.length,
@@ -184,21 +189,21 @@ class ProfileScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).cardTheme.color,
+                    color: surfaceColor,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.darkBorder),
+                    border: Border.all(color: borderColor),
                   ),
-                  child: const Column(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'Hakkında & Atıf',
                         style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       Text(
                         'Bu ürün, TMDB API\'sini kullanır ancak TMDB tarafından onaylanmamış veya sertifikalandırılmamıştır.',
-                        style: TextStyle(fontSize: 12, color: AppColors.darkTextMuted, height: 1.4),
+                        style: TextStyle(fontSize: 12, color: mutedTextColor, height: 1.4),
                       ),
                     ],
                   ),
@@ -212,18 +217,24 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatCard({
+  Widget _buildStatCard(
+    BuildContext context, {
     required String title,
     required int count,
     required IconData icon,
     required Color color,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final mutedTextColor = isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.darkSurface,
+        color: surfaceColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.darkBorder),
+        border: Border.all(color: borderColor),
       ),
       child: Row(
         children: [
@@ -238,7 +249,7 @@ class ProfileScreen extends StatelessWidget {
               ),
               Text(
                 title,
-                style: const TextStyle(fontSize: 12, color: AppColors.darkTextMuted),
+                style: TextStyle(fontSize: 12, color: mutedTextColor),
               ),
             ],
           ),
@@ -247,19 +258,24 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyNotice(String text) {
+  Widget _buildEmptyNotice(BuildContext context, String text) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final mutedTextColor = isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.darkSurface,
+        color: surfaceColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.darkBorder),
+        border: Border.all(color: borderColor),
       ),
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(color: AppColors.darkTextMuted, fontSize: 13),
+        style: TextStyle(color: mutedTextColor, fontSize: 13),
       ),
     );
   }
