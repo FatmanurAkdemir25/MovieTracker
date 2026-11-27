@@ -42,6 +42,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       appBar: AppBar(),
       body: BlocConsumer<AuthCubit, AuthState>(
@@ -79,7 +81,63 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         style: TextStyle(color: AppColors.darkTextMuted),
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 24),
+
+                    // Google ile Hızlı Kayıt
+                    OutlinedButton(
+                      onPressed: isLoading
+                          ? null
+                          : () => context.read<AuthCubit>().signInWithGoogle(),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 50),
+                        side: BorderSide(
+                          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                        ),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.g_mobiledata_rounded,
+                              size: 24,
+                              color: Color(0xFF4285F4),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          const Text(
+                            'Google ile Kayıt Ol',
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // VEYA Çizgisi
+                    Row(
+                      children: [
+                        Expanded(child: Divider(color: isDark ? AppColors.darkBorder : AppColors.lightBorder)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            'veya e-posta ile',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary,
+                            ),
+                          ),
+                        ),
+                        Expanded(child: Divider(color: isDark ? AppColors.darkBorder : AppColors.lightBorder)),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
 
                     TextFormField(
                       controller: _nameController,
